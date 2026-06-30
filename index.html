@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tradutor de Horários SIGAA/UFG</title>
+  
+  <!-- Fontes Premium para a Interface -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  
+  <!-- Link do Estilo Customizado (60:30:10 Rule) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Tradutor de Horários SIGAA</h1>
+    <p>Converta de forma instantânea as strings codificadas de matrícula da UFG em uma grade visual legível e amigável.</p>
+  </header>
+
+  <main class="main-container">
+    
+    <!-- Painel de Entrada de Dados -->
+    <section class="card input-section">
+      <div class="input-container">
+        <input type="text" id="sigaa-input" class="input-field" placeholder="Ex: 24M45 ou 2M45 6M23" autocomplete="off" autofocus>
+        <button class="btn" onclick="handleTranslate()">Traduzir</button>
+      </div>
+
+      <!-- Atalhos com Exemplos Reais do Guia -->
+      <div class="shortcuts-container">
+        <span class="shortcuts-label">Exemplos rápidos:</span>
+        <button class="shortcut-btn" onclick="loadExample('2M45 6M23')">2M45 6M23</button>
+        <button class="shortcut-btn" onclick="loadExample('24M2345')">24M2345</button>
+        <button class="shortcut-btn" onclick="loadExample('35T12')">35T12</button>
+        <button class="shortcut-btn" onclick="loadExample('246N12')">246N12</button>
+      </div>
+
+      <!-- Botão e Painel de Ajuda -->
+      <button class="help-toggle" onclick="toggleHelp()">Como funciona a codificação?</button>
+      <div id="help-panel" class="help-panel">
+        <p class="help-title">Regras básicas do código (Ex: 24M45):</p>
+        <p>• <strong>Dígitos antes da letra (24):</strong> Dias da semana (2 = Segunda, 3 = Terça, ..., 7 = Sábado).</p>
+        <p>• <strong>Letra do meio (M):</strong> Turno do dia (M = Matutino, T = Vespertino, N = Noturno).</p>
+        <p>• <strong>Dígitos após a letra (45):</strong> Horários/aulas específicos (1º ao 6º horário).</p>
+      </div>
+    </section>
+
+    <!-- Bloco de Erro de Validação -->
+    <div id="error-message" class="error-message"></div>
+
+    <!-- Seção de Resultados (Oculta até Tradução) -->
+    <section id="result-section" class="result-section">
+      
+      <!-- Resumo Textual -->
+      <div class="card result-message">
+        <div id="text-explanation"></div>
+      </div>
+
+      <!-- Calendário Semanal Visual -->
+      <div class="card">
+        <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; margin-bottom: 15px; color: var(--white);">Representação Gráfica</h3>
+        <div class="calendar-container">
+          <table class="calendar-table">
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Segunda</th>
+                <th>Terça</th>
+                <th>Quarta</th>
+                <th>Quinta</th>
+                <th>Sexta</th>
+                <th>Sábado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- TURNO MATUTINO -->
+              <tr>
+                <td class="col-header">M1 <span class="time-range">07:10 - 08:00</span></td>
+                <td data-day="2" data-shift="M" data-period="1"></td>
+                <td data-day="3" data-shift="M" data-period="1"></td>
+                <td data-day="4" data-shift="M" data-period="1"></td>
+                <td data-day="5" data-shift="M" data-period="1"></td>
+                <td data-day="6" data-shift="M" data-period="1"></td>
+                <td data-day="7" data-shift="M" data-period="1"></td>
+              </tr>
+              <tr>
+                <td class="col-header">M2 <span class="time-range">08:00 - 08:50</span></td>
+                <td data-day="2" data-shift="M" data-period="2"></td>
+                <td data-day="3" data-shift="M" data-period="2"></td>
+                <td data-day="4" data-shift="M" data-period="2"></td>
+                <td data-day="5" data-shift="M" data-period="2"></td>
+                <td data-day="6" data-shift="M" data-period="2"></td>
+                <td data-day="7" data-shift="M" data-period="2"></td>
+              </tr>
+              <tr>
+                <td class="col-header">M3 <span class="time-range">08:50 - 09:40</span></td>
+                <td data-day="2" data-shift="M" data-period="3"></td>
+                <td data-day="3" data-shift="M" data-period="3"></td>
+                <td data-day="4" data-shift="M" data-period="3"></td>
+                <td data-day="5" data-shift="M" data-period="3"></td>
+                <td data-day="6" data-shift="M" data-period="3"></td>
+                <td data-day="7" data-shift="M" data-period="3"></td>
+              </tr>
+              <tr>
+                <td class="col-header">M4 <span class="time-range">10:00 - 10:50</span></td>
+                <td data-day="2" data-shift="M" data-period="4"></td>
+                <td data-day="3" data-shift="M" data-period="4"></td>
+                <td data-day="4" data-shift="M" data-period="4"></td>
+                <td data-day="5" data-shift="M" data-period="4"></td>
+                <td data-day="6" data-shift="M" data-period="4"></td>
+                <td data-day="7" data-shift="M" data-period="4"></td>
+              </tr>
+              <tr>
+                <td class="col-header">M5 <span class="time-range">10:50 - 11:40</span></td>
+                <td data-day="2" data-shift="M" data-period="5"></td>
+                <td data-day="3" data-shift="M" data-period="5"></td>
+                <td data-day="4" data-shift="M" data-period="5"></td>
+                <td data-day="5" data-shift="M" data-period="5"></td>
+                <td data-day="6" data-shift="M" data-period="5"></td>
+                <td data-day="7" data-shift="M" data-period="5"></td>
+              </tr>
+              <tr>
+                <td class="col-header">M6 <span class="time-range">11:40 - 12:30</span></td>
+                <td data-day="2" data-shift="M" data-period="6"></td>
+                <td data-day="3" data-shift="M" data-period="6"></td>
+                <td data-day="4" data-shift="M" data-period="6"></td>
+                <td data-day="5" data-shift="M" data-period="6"></td>
+                <td data-day="6" data-shift="M" data-period="6"></td>
+                <td data-day="7" data-shift="M" data-period="6"></td>
+              </tr>
+
+              <!-- TURNO VESPERTINO -->
+              <tr>
+                <td class="col-header">T1 <span class="time-range">13:10 - 14:00</span></td>
+                <td data-day="2" data-shift="T" data-period="1"></td>
+                <td data-day="3" data-shift="T" data-period="1"></td>
+                <td data-day="4" data-shift="T" data-period="1"></td>
+                <td data-day="5" data-shift="T" data-period="1"></td>
+                <td data-day="6" data-shift="T" data-period="1"></td>
+                <td data-day="7" data-shift="T" data-period="1"></td>
+              </tr>
+              <tr>
+                <td class="col-header">T2 <span class="time-range">14:00 - 14:50</span></td>
+                <td data-day="2" data-shift="T" data-period="2"></td>
+                <td data-day="3" data-shift="T" data-period="2"></td>
+                <td data-day="4" data-shift="T" data-period="2"></td>
+                <td data-day="5" data-shift="T" data-period="2"></td>
+                <td data-day="6" data-shift="T" data-period="2"></td>
+                <td data-day="7" data-shift="T" data-period="2"></td>
+              </tr>
+              <tr>
+                <td class="col-header">T3 <span class="time-range">14:50 - 15:40</span></td>
+                <td data-day="2" data-shift="T" data-period="3"></td>
+                <td data-day="3" data-shift="T" data-period="3"></td>
+                <td data-day="4" data-shift="T" data-period="3"></td>
+                <td data-day="5" data-shift="T" data-period="3"></td>
+                <td data-day="6" data-shift="T" data-period="3"></td>
+                <td data-day="7" data-shift="T" data-period="3"></td>
+              </tr>
+              <tr>
+                <td class="col-header">T4 <span class="time-range">16:00 - 16:50</span></td>
+                <td data-day="2" data-shift="T" data-period="4"></td>
+                <td data-day="3" data-shift="T" data-period="4"></td>
+                <td data-day="4" data-shift="T" data-period="4"></td>
+                <td data-day="5" data-shift="T" data-period="4"></td>
+                <td data-day="6" data-shift="T" data-period="4"></td>
+                <td data-day="7" data-shift="T" data-period="4"></td>
+              </tr>
+              <tr>
+                <td class="col-header">T5 <span class="time-range">16:50 - 17:40</span></td>
+                <td data-day="2" data-shift="T" data-period="5"></td>
+                <td data-day="3" data-shift="T" data-period="5"></td>
+                <td data-day="4" data-shift="T" data-period="5"></td>
+                <td data-day="5" data-shift="T" data-period="5"></td>
+                <td data-day="6" data-shift="T" data-period="5"></td>
+                <td data-day="7" data-shift="T" data-period="5"></td>
+              </tr>
+              <tr>
+                <td class="col-header">T6 <span class="time-range">17:40 - 18:30</span></td>
+                <td data-day="2" data-shift="T" data-period="6"></td>
+                <td data-day="3" data-shift="T" data-period="6"></td>
+                <td data-day="4" data-shift="T" data-period="6"></td>
+                <td data-day="5" data-shift="T" data-period="6"></td>
+                <td data-day="6" data-shift="T" data-period="6"></td>
+                <td data-day="7" data-shift="T" data-period="6"></td>
+              </tr>
+
+              <!-- TURNO NOTURNO -->
+              <tr>
+                <td class="col-header">N1 <span class="time-range">18:05 - 18:50</span></td>
+                <td data-day="2" data-shift="N" data-period="1"></td>
+                <td data-day="3" data-shift="N" data-period="1"></td>
+                <td data-day="4" data-shift="N" data-period="1"></td>
+                <td data-day="5" data-shift="N" data-period="1"></td>
+                <td data-day="6" data-shift="N" data-period="1"></td>
+                <td data-day="7" data-shift="N" data-period="1"></td>
+              </tr>
+              <tr>
+                <td class="col-header">N2 <span class="time-range">18:50 - 19:35</span></td>
+                <td data-day="2" data-shift="N" data-period="2"></td>
+                <td data-day="3" data-shift="N" data-period="2"></td>
+                <td data-day="4" data-shift="N" data-period="2"></td>
+                <td data-day="5" data-shift="N" data-period="2"></td>
+                <td data-day="6" data-shift="N" data-period="2"></td>
+                <td data-day="7" data-shift="N" data-period="2"></td>
+              </tr>
+              <tr>
+                <td class="col-header">N3 <span class="time-range">19:35 - 20:20</span></td>
+                <td data-day="2" data-shift="N" data-period="3"></td>
+                <td data-day="3" data-shift="N" data-period="3"></td>
+                <td data-day="4" data-shift="N" data-period="3"></td>
+                <td data-day="5" data-shift="N" data-period="3"></td>
+                <td data-day="6" data-shift="N" data-period="3"></td>
+                <td data-day="7" data-shift="N" data-period="3"></td>
+              </tr>
+              <tr>
+                <td class="col-header">N4 <span class="time-range">20:30 - 21:15</span></td>
+                <td data-day="2" data-shift="N" data-period="4"></td>
+                <td data-day="3" data-shift="N" data-period="4"></td>
+                <td data-day="4" data-shift="N" data-period="4"></td>
+                <td data-day="5" data-shift="N" data-period="4"></td>
+                <td data-day="6" data-shift="N" data-period="4"></td>
+                <td data-day="7" data-shift="N" data-period="4"></td>
+              </tr>
+              <tr>
+                <td class="col-header">N5 <span class="time-range">21:15 - 22:00</span></td>
+                <td data-day="2" data-shift="N" data-period="5"></td>
+                <td data-day="3" data-shift="N" data-period="5"></td>
+                <td data-day="4" data-shift="N" data-period="5"></td>
+                <td data-day="5" data-shift="N" data-period="5"></td>
+                <td data-day="6" data-shift="N" data-period="5"></td>
+                <td data-day="7" data-shift="N" data-period="5"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Desenvolvido para Gestão da Informação — LPT UFG &copy; 2026</p>
+  </footer>
+
+  <!-- Lógica da Aplicação -->
+  <script src="app.js"></script>
+</body>
+</html>
